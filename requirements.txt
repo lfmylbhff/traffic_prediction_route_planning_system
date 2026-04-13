@@ -1,0 +1,7 @@
+torch
+numpy
+pandas
+matplotlib
+flask
+flask-cors
+PyJWT

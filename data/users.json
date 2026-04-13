@@ -1,0 +1,14 @@
+{
+  "admin": {
+    "username": "admin",
+    "email": "41532153@qq.com",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "created_at": "2026-01-31T00:09:19.686768"
+  },
+  "lixiaomo": {
+    "username": "lixiaomo",
+    "email": "3330493910@qq.com",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "created_at": "2026-04-5T19:50:51.639663"
+  }
+}

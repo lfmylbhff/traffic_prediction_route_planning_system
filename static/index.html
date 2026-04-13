@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧交通场景下的实时路况预测与路径优化系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #070b17;
+            --bg-panel: #111a2f;
+            --bg-panel-soft: #151f36;
+            --border: rgba(123, 167, 255, 0.18);
+            --text-main: #eef4ff;
+            --text-muted: #9db1d6;
+            --primary: #5b8cff;
+            --primary-2: #37c7ff;
+            --success: #2ed198;
+            --danger: #ff5f73;
+            --shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: radial-gradient(circle at 20% 10%, #122345 0%, #070b17 45%, #060910 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: linear-gradient(160deg, rgba(17, 26, 47, 0.96), rgba(10, 17, 34, 0.94));
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 36px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--text-main);
+            text-shadow: 0 0 24px rgba(91, 140, 255, 0.28);
+        }
+
+        .section {
+            margin-bottom: 38px;
+            padding: 24px;
+            background: linear-gradient(150deg, rgba(21, 31, 54, 0.94), rgba(13, 22, 39, 0.94));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            animation: fadeIn 0.45s ease-out;
+        }
+
+        .section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+        }
+
+        .section-title {
+            font-size: 21px;
+            color: #dfeaff;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid rgba(125, 168, 255, 0.25);
+            border-radius: 12px;
+            font-size: 15px;
+            background: rgba(8, 14, 27, 0.88);
+            color: var(--text-main);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-2);
+            box-shadow: 0 0 0 3px rgba(55, 199, 255, 0.16);
+        }
+
+        textarea {
+            min-height: 110px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #f8fbff;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            margin-right: 10px;
+            box-shadow: 0 8px 20px rgba(56, 139, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 10px 24px rgba(56, 139, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 22px;
+            background: rgba(16, 32, 60, 0.6);
+            border: 1px solid rgba(91, 140, 255, 0.25);
+            border-left: 4px solid var(--primary-2);
+            border-radius: 14px;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #cfddfb;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .result-value {
+            font-size: 19px;
+            color: #f0f6ff;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 420px;
+            margin-top: 25px;
+            background: rgba(9, 16, 30, 0.92);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 14px;
+            text-align: center;
+            border: none;
+            color: #dde9ff;
+        }
+
+        .comparison-table th {
+            background: rgba(91, 140, 255, 0.2);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: rgba(91, 140, 255, 0.08);
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(91, 140, 255, 0.14);
+        }
+
+        .improvement {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            border: 5px solid rgba(91, 140, 255, 0.16);
+            border-top: 5px solid var(--primary-2);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 0.95s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        .error {
+            color: #ffd5db;
+            background: rgba(255, 95, 115, 0.12);
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-top: 14px;
+            border-left: 4px solid var(--danger);
+            font-weight: 500;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 11px 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 15px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: #e8f0ff;
+            border-color: rgba(91, 140, 255, 0.34);
+            background: rgba(91, 140, 255, 0.12);
+        }
+
+        .nav-tab.active {
+            color: #f6f9ff;
+            border-color: rgba(91, 140, 255, 0.5);
+            background: rgba(91, 140, 255, 0.2);
+            box-shadow: inset 0 0 0 1px rgba(91, 140, 255, 0.2);
+        }
+
+        .visualization-section {
+            display: none;
+            animation: fadeIn 0.32s ease-out;
+        }
+
+        .visualization-section.active {
+            display: block;
+        }
+
+        .plot-image,
+        .plot-image-large {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #0b1326;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .plot-image {
+            max-width: 600px;
+        }
+
+        .plot-image-large {
+            max-width: 1200px;
+        }
+
+        .training-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+            margin-top: 18px;
+        }
+
+        .chart-item {
+            text-align: center;
+        }
+
+        .chart-item h3 {
+            color: #d9e5ff;
+            margin-bottom: 14px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .route-map {
+            width: 100%;
+            height: 600px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 14px;
+            overflow: hidden;
+        }
+
+        .route-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 18px;
+            margin-top: 16px;
+        }
+
+        .mini-card {
+            background: rgba(8, 14, 27, 0.78);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .node-list {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.75;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        .edge-history-list {
+            margin-top: 10px;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            background: rgba(8, 14, 27, 0.5);
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .edge-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px dashed rgba(123, 167, 255, 0.2);
+        }
+
+        .edge-history-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn-mini {
+            background: rgba(255, 95, 115, 0.2);
+            color: #ffdfe4;
+            border: 1px solid rgba(255, 95, 115, 0.45);
+            border-radius: 8px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .result pre {
+            white-space: pre-wrap;
+            margin-top: 10px;
+            color: #d8e6ff;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 22px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .section {
+                padding: 18px;
+                margin-bottom: 28px;
+            }
+
+            .btn {
+                padding: 11px 18px;
+                font-size: 14px;
+                margin-bottom: 10px;
+            }
+
+            .nav-tab {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+
+            .training-charts {
+                grid-template-columns: 1fr;
+            }
+
+            .route-grid {
+                grid-template-columns: 1fr;
+            }
+
+            div[style*="grid-template-columns: 1fr 1fr"] {
+                display: grid !important;
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: right; margin-bottom: 20px;">
+            <span id="userInfo" style="color: #666; margin-right: 15px;"></span>
+            <button class="btn" onclick="logout()" id="logoutBtn" style="display: none; padding: 8px 20px; font-size: 14px;">退出登录</button>
+            <button class="btn" onclick="window.location.href='/login'" id="loginBtn" style="display: none; padding: 8px 20px; font-size: 14px;">登录</button>
+        </div>
+        <h1>智慧交通场景下的实时路况预测与路径优化系统</h1>
+        
+        <!-- 导航栏 -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchVisualization('comparison')">
+                 性能对比
+            </div>
+            <div class="nav-tab" onclick="switchVisualization('training')">
+                训练曲线
+            </div>
+            <div class="nav-tab" onclick="switchVisualization('prediction')">
+                 预测对比
+            </div>
+            <div class="nav-tab" onclick="switchVisualization('scatter')">
+                 散点分析
+            </div>
+            <div class="nav-tab" onclick="switchVisualization('error')">
+                 误差分布
+            </div>
+            <div class="nav-tab" onclick="switchVisualization('forecast')">
+                 路况预测
+            </div>
+            <div class="nav-tab" onclick="switchVisualization('route')">
+                 路径优化
+            </div>
+        </div>
+        
+        <!-- 模型性能对比 -->
+        <div class="visualization-section active" id="comparison-section">
+            <div class="section">
+                <div class="section-title"> 模型性能对比</div>
+                <div id="comparison-container">
+                    <div class="loading" id="comparison-loading">
+                        <div class="spinner"></div>
+                        <p>加载对比数据...</p>
+                    </div>
+                    <div id="comparison-content"></div>
+                </div>
+                <div class="chart-container" id="comparison-chart"></div>
+            </div>
+        </div>
+        
+        <!-- 训练曲线 -->
+        <div class="visualization-section" id="training-section">
+            <div class="section">
+                <div class="section-title"> 模型训练曲线</div>
+                <div class="training-charts">
+                    <div class="chart-item">
+                        <h3>RNN模型训练曲线</h3>
+                        <img id="rnn-training-img" src="" alt="RNN训练曲线" class="plot-image">
+                    </div>
+                    <div class="chart-item">
+                        <h3>LSTM模型训练曲线</h3>
+                        <img id="lstm-training-img" src="" alt="LSTM训练曲线" class="plot-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 预测结果对比 -->
+        <div class="visualization-section" id="prediction-section">
+            <div class="section">
+                <div class="section-title"> 预测结果对比</div>
+                <img id="prediction-comparison-img" src="" alt="预测结果对比" class="plot-image-large">
+            </div>
+        </div>
+        
+        <!-- 散点分析 -->
+        <div class="visualization-section" id="scatter-section">
+            <div class="section">
+                <div class="section-title"> 散点分析图</div>
+                <img id="scatter-comparison-img" src="" alt="散点对比图" class="plot-image-large">
+            </div>
+        </div>
+        
+        <!-- 误差分布 -->
+        <div class="visualization-section" id="error-section">
+            <div class="section">
+                <div class="section-title"> 误差分布图</div>
+                <img id="error-distribution-img" src="" alt="误差分布图" class="plot-image-large">
+            </div>
+        </div>
+        
+        <!-- 流量预测 -->
+        <div class="visualization-section" id="forecast-section">
+        
+            <div class="section">
+                <div class="section-title"> 交通路况预测</div>
+                
+                <div class="input-group">
+                    <label>选择模型：</label>
+                    <select id="model-type">
+                        <option value="lstm">LSTM模型（推荐）</option>
+                        <option value="rnn">RNN模型</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>历史流量序列（用逗号分隔，至少12个值）：</label>
+                    <textarea id="sequence-input" placeholder="例如: 163, 124, 189, 141, 176, 118, 197, 133, 154, 170, 126, 186"></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label>预测长度（时间步数，每个时间步=5分钟）：</label>
+                    <select id="prediction-length">
+                        <option value="3">3个时间步（15分钟）</option>
+                        <option value="6" selected>6个时间步（30分钟）</option>
+                        <option value="12">12个时间步（1小时）</option>
+                        <option value="24">24个时间步（2小时）</option>
+                        <option value="36">36个时间步（3小时）</option>
+                    </select>
+<!--                    <small style="display: block; margin-top: 5px; color: #666;">提示：预测长度越长，误差可能累积增大</small>-->
+                </div>
+                
+                <button class="btn" onclick="predict()">开始预测</button>
+                <button class="btn" onclick="loadExample()">加载示例数据</button>
+                
+                <div class="loading" id="predict-loading">
+                    <div class="spinner"></div>
+                    <p>预测中...</p>
+                </div>
+                
+                <div id="predict-result"></div>
+                <div style="max-width: 900px; margin: 20px auto 0;">
+                    <div class="chart-container" id="predict-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 路径优化 -->
+        <div class="visualization-section" id="route-section">
+            <div class="section">
+                <div class="section-title"> 路径优化</div>
+
+                <div class="input-group">
+                    <label>高德地图 Key：</label>
+                    <input type="text" id="amap-key" placeholder="请输入高德Web端Key，用于加载地图SDK">
+                </div>
+
+                <div class="input-group">
+                    <label>高德安全密钥：</label>
+                    <input type="text" id="amap-security-js-code" placeholder="如果控制台启用了安全校验，请填写安全密钥 securityJsCode">
+                </div>
+
+                <button class="btn" onclick="initRouteMap()">初始化地图</button>
+                <button class="btn" onclick="clearRouteNodes()">清空节点</button>
+
+                <div id="route-map" class="route-map"></div>
+
+                <div class="route-grid">
+                    <div class="mini-card">
+                        <div class="input-group">
+                            <label>点击地图添加节点类型：</label>
+                            <select id="route-node-type">
+                                <option value="waypoint">可经过节点</option>
+                                <option value="start">起点</option>
+                                <option value="end">终点</option>
+                            </select>
+                        </div>
+
+<!--                        <div class="input-group">-->
+<!--                            <label>用于边权的流量历史序列（可选，逗号分隔，至少12个值）：</label>-->
+<!--                            <textarea id="route-sequence-input" placeholder="例如: 102, 118, 126, 135, 144, 152, 160, 168, 175, 182, 190, 198"></textarea>-->
+<!--                        </div>-->
+
+                        <div class="input-group">
+                            <label>流量预测模型：</label>
+                            <select id="route-model-type">
+                                <option value="lstm">LSTM</option>
+                                <option value="rnn">RNN</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>预测长度：</label>
+                            <select id="route-prediction-length">
+                                <option value="3">3</option>
+                                <option value="6" selected>6</option>
+                                <option value="12">12</option>
+                                <option value="24">24</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>添加路段历史流量：</label>
+                            <select id="edge-node-a"></select>
+                            <select id="edge-node-b" style="margin-top:8px;"></select>
+                            <textarea id="edge-sequence-input" style="margin-top:8px;" placeholder="输入节点1到节点2的历史流量，逗号分隔，至少12个值"></textarea>
+                            <button class="btn" type="button" onclick="generateSingleEdgeTemplate()">为这条路段自动生成模板</button>
+                            <button class="btn" type="button" onclick="addSingleEdgeHistory()">添加这条路段</button>
+                            <button class="btn" type="button" onclick="clearEdgeHistoryEntries()">清空路段流量</button>
+                            <div id="edge-history-list" class="edge-history-list">当前无路段历史流量数据。</div>
+                            <textarea id="edge-history-json" style="display:none;"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mini-card">
+
+                        <div class="input-group">
+                            <label>距离权重（0-1）：</label>
+                            <input type="text" id="distance-weight" value="0.7">
+                        </div>
+
+                        <div class="input-group">
+                            <label>流量权重（0-1）：</label>
+                            <input type="text" id="flow-weight" value="0.3">
+                        </div>
+
+                        <button class="btn" onclick="planRoute()">规划路径</button>
+                        <div class="node-list" id="route-node-list"></div>
+                    </div>
+                </div>
+
+                <div id="route-result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '';
+        let routeMap = null;
+        let drivingService = null;
+        let walkingService = null;
+        let routeNodes = [];
+        let routeMarkers = [];
+        let routePolyline = null;
+        let routeDeleteInfoWindow = null;
+        let edgeHistoryEntries = {};
+
+        function isEchartsReady() {
+            return typeof window.echarts !== 'undefined' && window.echarts && typeof window.echarts.init === 'function';
+        }
+
+        function renderChartLoadHint(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) {
+                return;
+            }
+            container.innerHTML = '<div class="error">图表库加载失败（echarts is not defined）。请检查网络，或稍后刷新页面重试。</div>';
+        }
+
+        // 检查登录状态
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+            const userInfo = document.getElementById('userInfo');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            if (token && username) {
+                if (userInfo) userInfo.textContent = `欢迎，${username}`;
+                if (userInfo) userInfo.style.display = 'inline';
+                if (logoutBtn) logoutBtn.style.display = 'inline-block';
+                if (loginBtn) loginBtn.style.display = 'none';
+                
+                // 验证token是否有效
+                fetch(`${API_BASE}/api/auth/check`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }).then(response => {
+                    if (!response.ok) {
+                        // token无效，清除本地存储
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('username');
+                        if (userInfo) userInfo.style.display = 'none';
+                        if (logoutBtn) logoutBtn.style.display = 'none';
+                        if (loginBtn) loginBtn.style.display = 'inline-block';
+                    }
+                }).catch(() => {
+                    // 网络错误，保持当前状态
+                });
+            } else {
+                if (userInfo) userInfo.style.display = 'none';
+                if (logoutBtn) logoutBtn.style.display = 'none';
+                if (loginBtn) loginBtn.style.display = 'inline-block';
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.href = '/login';
+        }
+        
+        // 切换可视化标签
+        function switchVisualization(tab) {
+            // 隐藏所有可视化区域
+            document.querySelectorAll('.visualization-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // 移除所有导航标签的active状态
+            document.querySelectorAll('.nav-tab').forEach(tabEl => {
+                tabEl.classList.remove('active');
+            });
+            
+            // 显示选中的区域
+            const section = document.getElementById(tab + '-section');
+            if (section) {
+                section.classList.add('active');
+            }
+            
+            // 激活对应的导航标签
+            event.target.classList.add('active');
+            
+            // 加载对应的图表
+            loadVisualization(tab);
+        }
+        
+        // 加载可视化图表
+        function loadVisualization(type) {
+            switch(type) {
+                case 'comparison':
+                    loadComparison();
+                    break;
+                case 'training':
+                    loadTrainingCurves();
+                    break;
+                case 'prediction':
+                    loadPredictionComparison();
+                    break;
+                case 'scatter':
+                    loadScatterComparison();
+                    break;
+                case 'error':
+                    loadErrorDistribution();
+                    break;
+                case 'forecast':
+                    // 预测功能已在页面中
+                    break;
+                case 'route':
+                    renderRouteNodeList();
+                    refreshEdgeNodeOptions();
+                    renderEdgeHistoryList();
+                    break;
+            }
+        }
+        
+        // 加载训练曲线
+        function loadTrainingCurves() {
+            const rnnImg = document.getElementById('rnn-training-img');
+            const lstmImg = document.getElementById('lstm-training-img');
+            
+            if (rnnImg) {
+                rnnImg.src = '/api/plots/RNN_training_curves.png';
+                rnnImg.onerror = function() {
+                    this.alt = 'RNN训练曲线图不存在';
+                };
+            }
+            
+            if (lstmImg) {
+                lstmImg.src = '/api/plots/LSTM_training_curves.png';
+                lstmImg.onerror = function() {
+                    this.alt = 'LSTM训练曲线图不存在';
+                };
+            }
+        }
+        
+        // 加载预测对比图
+        function loadPredictionComparison() {
+            const img = document.getElementById('prediction-comparison-img');
+            if (img) {
+                img.src = '/api/plots/prediction_comparison.png';
+                img.onerror = function() {
+                    this.alt = '预测对比图不存在';
+                };
+            }
+        }
+        
+        // 加载散点对比图
+        function loadScatterComparison() {
+            const img = document.getElementById('scatter-comparison-img');
+            if (img) {
+                img.src = '/api/plots/scatter_comparison.png';
+                img.onerror = function() {
+                    this.alt = '散点对比图不存在';
+                };
+            }
+        }
+        
+        // 加载误差分布图
+        function loadErrorDistribution() {
+            const img = document.getElementById('error-distribution-img');
+            if (img) {
+                img.src = '/api/plots/error_distribution.png';
+                img.onerror = function() {
+                    this.alt = '误差分布图不存在';
+                };
+            }
+        }
+
+        function parseNumberSequence(text) {
+            return text
+                .split(',')
+                .map(item => parseFloat(item.trim()))
+                .filter(val => !isNaN(val));
+        }
+
+        function generateRandomTrafficSequence(length = 12, min = 100, max = 200) {
+            const seq = Array.from({ length: length }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+
+            // 避免模板恰好呈现严格递增趋势
+            let isStrictlyIncreasing = true;
+            for (let i = 1; i < seq.length; i += 1) {
+                if (seq[i] <= seq[i - 1]) {
+                    isStrictlyIncreasing = false;
+                    break;
+                }
+            }
+            if (isStrictlyIncreasing && seq.length > 1) {
+                const lastIndex = seq.length - 1;
+                const temp = seq[lastIndex];
+                seq[lastIndex] = seq[lastIndex - 1];
+                seq[lastIndex - 1] = temp;
+            }
+
+            return seq;
+        }
+
+        function makeUndirectedEdgeKey(nodeA, nodeB) {
+            return [String(nodeA), String(nodeB)].sort().join('|');
+        }
+
+        function parseEdgeSequenceMap(rawText, validNodeIds) {
+            const mapping = {};
+            const warnings = [];
+
+            if (!rawText || !rawText.trim()) {
+                return { mapping, warnings };
+            }
+
+            let parsed = null;
+            try {
+                parsed = JSON.parse(rawText);
+            } catch (error) {
+                throw new Error('路段历史流量JSON格式无效，请检查括号/引号/逗号。');
+            }
+
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new Error('路段历史流量必须是JSON对象，例如 {"START->W1": [...]}');
+            }
+
+            Object.keys(parsed).forEach(key => {
+                const seq = parsed[key];
+                const parts = key.split('->').map(item => item.trim());
+                if (parts.length !== 2 || !parts[0] || !parts[1]) {
+                    warnings.push(`忽略键 ${key}：键格式应为 节点A->节点B`);
+                    return;
+                }
+
+                const fromId = parts[0];
+                const toId = parts[1];
+                if (!validNodeIds.has(fromId) || !validNodeIds.has(toId)) {
+                    warnings.push(`忽略键 ${key}：节点不在当前打点列表中`);
+                    return;
+                }
+
+                if (!Array.isArray(seq)) {
+                    warnings.push(`忽略键 ${key}：历史流量必须是数组`);
+                    return;
+                }
+
+                const numericSeq = seq.map(v => Number(v)).filter(v => !isNaN(v));
+                if (numericSeq.length < 12) {
+                    warnings.push(`忽略键 ${key}：历史流量至少需要12个数值`);
+                    return;
+                }
+
+                mapping[makeUndirectedEdgeKey(fromId, toId)] = numericSeq;
+            });
+
+            return { mapping, warnings };
+        }
+
+        function parseHistorySequenceText(text) {
+            return text
+                .split(',')
+                .map(item => Number(item.trim()))
+                .filter(item => !isNaN(item));
+        }
+
+        async function predictEdgeFlowMean(sequence, modelType, predictionLength) {
+            const response = await fetch(`${API_BASE}/api/predict`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    sequence: sequence,
+                    model_type: modelType,
+                    prediction_length: predictionLength
+                })
+            });
+
+            const data = await response.json();
+            if (!response.ok || !data.success || !Array.isArray(data.prediction) || data.prediction.length === 0) {
+                throw new Error(data.error || '模型预测失败');
+            }
+
+            const sum = data.prediction.reduce((acc, val) => acc + Number(val || 0), 0);
+            return sum / data.prediction.length;
+        }
+
+        function refreshEdgeNodeOptions() {
+            const selectA = document.getElementById('edge-node-a');
+            const selectB = document.getElementById('edge-node-b');
+            if (!selectA || !selectB) {
+                return;
+            }
+
+            const ids = routeNodes.map(node => node.id);
+            const prevA = selectA.value;
+            const prevB = selectB.value;
+
+            selectA.innerHTML = '';
+            selectB.innerHTML = '';
+
+            ids.forEach(id => {
+                const optA = document.createElement('option');
+                optA.value = id;
+                optA.textContent = `节点1: ${id}`;
+                selectA.appendChild(optA);
+
+                const optB = document.createElement('option');
+                optB.value = id;
+                optB.textContent = `节点2: ${id}`;
+                selectB.appendChild(optB);
+            });
+
+            if (ids.length === 0) {
+                return;
+            }
+
+            selectA.value = ids.includes(prevA) ? prevA : ids[0];
+            selectB.value = ids.includes(prevB) ? prevB : (ids[1] || ids[0]);
+        }
+
+        function syncEdgeHistoryJsonField() {
+            const hidden = document.getElementById('edge-history-json');
+            if (!hidden) {
+                return;
+            }
+
+            const obj = {};
+            Object.keys(edgeHistoryEntries).forEach(key => {
+                const entry = edgeHistoryEntries[key];
+                obj[`${entry.from}->${entry.to}`] = entry.sequence;
+            });
+            hidden.value = JSON.stringify(obj);
+        }
+
+        function renderEdgeHistoryList() {
+            const container = document.getElementById('edge-history-list');
+            if (!container) {
+                return;
+            }
+
+            const keys = Object.keys(edgeHistoryEntries);
+            if (keys.length === 0) {
+                container.innerHTML = '当前无路段历史流量数据。';
+                syncEdgeHistoryJsonField();
+                return;
+            }
+
+            container.innerHTML = keys.map(key => {
+                const entry = edgeHistoryEntries[key];
+                const fromNode = routeNodes.find(node => node.id === entry.from);
+                const toNode = routeNodes.find(node => node.id === entry.to);
+                const distanceText = (fromNode && toNode)
+                    ? `${haversineDistanceMeters(fromNode, toNode).toFixed(0)}米`
+                    : '距离未知';
+                const flowText = typeof entry.predictedFlow === 'number'
+                    ? entry.predictedFlow.toFixed(2)
+                    : '--';
+                return `<div class="edge-history-item"><span>${entry.from}->${entry.to} | ${distanceText} | 预测流量:${flowText}</span><button class="btn-mini" onclick="removeEdgeHistoryEntry('${key}')">删除</button></div>`;
+            }).join('');
+
+            syncEdgeHistoryJsonField();
+        }
+
+        function removeEdgeHistoryEntry(edgeKey) {
+            delete edgeHistoryEntries[edgeKey];
+            renderEdgeHistoryList();
+        }
+
+        function clearEdgeHistoryEntries() {
+            edgeHistoryEntries = {};
+            renderEdgeHistoryList();
+        }
+
+        async function addSingleEdgeHistory() {
+            const selectA = document.getElementById('edge-node-a');
+            const selectB = document.getElementById('edge-node-b');
+            const seqInput = document.getElementById('edge-sequence-input');
+            const result = document.getElementById('route-result');
+            const modelTypeEl = document.getElementById('route-model-type');
+            const predictionLengthEl = document.getElementById('route-prediction-length');
+            if (!selectA || !selectB || !seqInput) {
+                return;
+            }
+
+            const nodeA = selectA.value;
+            const nodeB = selectB.value;
+            if (!nodeA || !nodeB || nodeA === nodeB) {
+                result.innerHTML = '<div class="error">请选择两个不同节点</div>';
+                return;
+            }
+
+            const sequence = parseHistorySequenceText(seqInput.value.trim());
+            if (sequence.length < 12) {
+                result.innerHTML = '<div class="error">路段历史流量至少需要12个数值</div>';
+                return;
+            }
+
+            const modelType = modelTypeEl ? modelTypeEl.value : 'lstm';
+            const predictionLength = predictionLengthEl ? parseInt(predictionLengthEl.value, 10) : 6;
+
+            result.innerHTML = '<div class="loading" style="display:block"><div class="spinner"></div><p>正在预测该路段流量...</p></div>';
+
+            let predictedFlowMean = 0;
+            try {
+                predictedFlowMean = await predictEdgeFlowMean(sequence, modelType, predictionLength);
+            } catch (error) {
+                result.innerHTML = `<div class="error">添加失败：${error.message}</div>`;
+                return;
+            }
+
+            const key = makeUndirectedEdgeKey(nodeA, nodeB);
+            edgeHistoryEntries[key] = { from: nodeA, to: nodeB, sequence, predictedFlow: predictedFlowMean };
+            seqInput.value = '';
+            renderEdgeHistoryList();
+            result.innerHTML = `<div class="result">已添加路段历史流量：${nodeA}->${nodeB}，预测流量均值：${predictedFlowMean.toFixed(2)}</div>`;
+        }
+
+        function generateSingleEdgeTemplate() {
+            const selectA = document.getElementById('edge-node-a');
+            const selectB = document.getElementById('edge-node-b');
+            const seqInput = document.getElementById('edge-sequence-input');
+            const result = document.getElementById('route-result');
+            if (!selectA || !selectB || !seqInput) {
+                return;
+            }
+
+            const nodeA = selectA.value;
+            const nodeB = selectB.value;
+            if (!nodeA || !nodeB || nodeA === nodeB) {
+                if (result) {
+                    result.innerHTML = '<div class="error">请选择两个不同节点后再生成模板</div>';
+                }
+                return;
+            }
+
+            const sequence = generateRandomTrafficSequence(12, 100, 200);
+
+            seqInput.value = sequence.join(', ');
+            if (result) {
+                result.innerHTML = `<div class="result">已为路段 ${nodeA}->${nodeB} 生成模板（12个值），可直接“添加这条路段”或手动调整。</div>`;
+            }
+        }
+
+        function pruneEdgeHistoryByCurrentNodes() {
+            const valid = new Set(routeNodes.map(node => node.id));
+            Object.keys(edgeHistoryEntries).forEach(key => {
+                const entry = edgeHistoryEntries[key];
+                if (!valid.has(entry.from) || !valid.has(entry.to)) {
+                    delete edgeHistoryEntries[key];
+                }
+            });
+            renderEdgeHistoryList();
+        }
+
+        window.addSingleEdgeHistory = addSingleEdgeHistory;
+        window.generateSingleEdgeTemplate = generateSingleEdgeTemplate;
+        window.removeEdgeHistoryEntry = removeEdgeHistoryEntry;
+        window.clearEdgeHistoryEntries = clearEdgeHistoryEntries;
+
+        function haversineDistanceMeters(a, b) {
+            const toRad = d => d * Math.PI / 180;
+            const R = 6371000;
+            const dLat = toRad(b.lat - a.lat);
+            const dLng = toRad(b.lng - a.lng);
+            const lat1 = toRad(a.lat);
+            const lat2 = toRad(b.lat);
+            const x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+        }
+
+        function loadAmapScript(amapKey, securityJsCode) {
+            if (window.AMap) {
+                return Promise.resolve();
+            }
+
+            // 高德安全校验配置（开启安全密钥时必须在加载SDK前设置）
+            if (securityJsCode) {
+                window._AMapSecurityConfig = {
+                    securityJsCode: securityJsCode
+                };
+            }
+
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(amapKey)}`;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error('高德地图SDK加载失败，请检查Key'));
+                document.head.appendChild(script);
+            });
+        }
+
+        function initDrivingService() {
+            if (drivingService) {
+                return Promise.resolve(drivingService);
+            }
+
+            return new Promise((resolve, reject) => {
+                AMap.plugin('AMap.Driving', function() {
+                    try {
+                        drivingService = new AMap.Driving({
+                            policy: AMap.DrivingPolicy.LEAST_TIME
+                        });
+                        resolve(drivingService);
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
+            });
+        }
+
+        function initWalkingService() {
+            if (walkingService) {
+                return Promise.resolve(walkingService);
+            }
+
+            return new Promise((resolve, reject) => {
+                AMap.plugin('AMap.Walking', function() {
+                    try {
+                        walkingService = new AMap.Walking();
+                        resolve(walkingService);
+                    } catch (error) {
+                        reject(error);
+                    }
+                });
+            });
+        }
+
+        function extractRoutePath(route) {
+            const roadPath = [];
+            (route.steps || []).forEach(step => {
+                (step.path || []).forEach(point => {
+                    roadPath.push({ lng: point.lng, lat: point.lat });
+                });
+            });
+            return roadPath;
+        }
+
+        async function searchRoadEdgeWithService(service, nodeA, nodeB, mode) {
+            return new Promise(resolve => {
+                const from = new AMap.LngLat(nodeA.lng, nodeA.lat);
+                const to = new AMap.LngLat(nodeB.lng, nodeB.lat);
+
+                service.search(from, to, function(status, result) {
+                    if (status !== 'complete' || !result || !result.routes || result.routes.length === 0) {
+                        const info = result && result.info ? result.info : 'no_info';
+                        const infocode = result && result.infocode ? result.infocode : 'no_infocode';
+                        resolve({ edge: null, reason: `${mode}:${status || 'failed'}:${info}:${infocode}` });
+                        return;
+                    }
+
+                    const route = result.routes[0];
+                    const roadPath = extractRoutePath(route);
+                    const routeDistance = Number(route.distance || 0);
+
+                    if (roadPath.length < 2) {
+                        resolve({ edge: null, reason: `${mode}:empty_path:no_info:no_infocode` });
+                        return;
+                    }
+
+                    resolve({
+                        edge: {
+                            from: nodeA.id,
+                            to: nodeB.id,
+                            distance: routeDistance > 0 ? routeDistance : haversineDistanceMeters(nodeA, nodeB),
+                            road_path: roadPath
+                        },
+                        reason: `${mode}:ok`
+                    });
+                });
+            });
+        }
+
+        async function fetchRoadEdge(nodeA, nodeB) {
+            let drivingReason = 'driving:not_called';
+            try {
+                const driving = await initDrivingService();
+                const drivingResult = await searchRoadEdgeWithService(driving, nodeA, nodeB, 'driving');
+                if (drivingResult.edge) {
+                    return drivingResult;
+                }
+                drivingReason = drivingResult.reason || 'driving:unknown';
+            } catch (error) {
+                // 驾车插件异常时继续尝试步行服务
+                drivingReason = `driving:plugin_error:${error && error.message ? error.message : 'unknown'}:no_infocode`;
+            }
+
+            try {
+                const walking = await initWalkingService();
+                const walkingResult = await searchRoadEdgeWithService(walking, nodeA, nodeB, 'walking');
+                if (walkingResult.edge) {
+                    return walkingResult;
+                }
+                const walkingReason = walkingResult.reason || 'walking:unknown';
+                return { edge: null, reason: `${drivingReason} | ${walkingReason}` };
+            } catch (error) {
+                return { edge: null, reason: `${drivingReason} | walking:plugin_error:${error && error.message ? error.message : 'unknown'}:no_infocode` };
+            }
+        }
+
+        async function buildRoadEdgesFromSelected(nodes, edgeSequenceMapping) {
+            const edges = [];
+            const stats = {
+                total_selected: 0,
+                service_failed: 0,
+                used_edges: 0,
+                fail_reasons: {}
+            };
+
+            const nodeMap = {};
+            nodes.forEach(node => {
+                nodeMap[node.id] = node;
+            });
+
+            const selectedKeys = Object.keys(edgeSequenceMapping || {});
+            stats.total_selected = selectedKeys.length;
+
+            for (const key of selectedKeys) {
+                const parts = key.split('|');
+                if (parts.length !== 2) {
+                    continue;
+                }
+                const fromNode = nodeMap[parts[0]];
+                const toNode = nodeMap[parts[1]];
+                if (!fromNode || !toNode || fromNode.id === toNode.id) {
+                    continue;
+                }
+
+                const searchResult = await fetchRoadEdge(fromNode, toNode);
+                if (searchResult.edge && searchResult.edge.distance > 0) {
+                    searchResult.edge.sequence = edgeSequenceMapping[key];
+                    edges.push(searchResult.edge);
+                    stats.used_edges += 1;
+                } else {
+                    stats.service_failed += 1;
+                    const reason = searchResult.reason || 'unknown';
+                    stats.fail_reasons[reason] = (stats.fail_reasons[reason] || 0) + 1;
+                }
+            }
+
+            return { edges, stats };
+        }
+
+        async function initRouteMap() {
+            const key = document.getElementById('amap-key').value.trim();
+            const securityJsCode = document.getElementById('amap-security-js-code').value.trim();
+            const result = document.getElementById('route-result');
+
+            if (!key) {
+                result.innerHTML = '<div class="error">请先输入高德地图Key</div>';
+                return;
+            }
+
+            try {
+                await loadAmapScript(key, securityJsCode);
+                routeMap = new AMap.Map('route-map', {
+                    zoom: 13,
+                    center: [116.397428, 39.90923],
+                    mapStyle: 'amap://styles/darkblue'
+                });
+                routeDeleteInfoWindow = new AMap.InfoWindow({
+                    offset: new AMap.Pixel(0, -22),
+                    closeWhenClickMap: true
+                });
+
+                routeMap.on('click', function(evt) {
+                    if (routeDeleteInfoWindow) {
+                        routeDeleteInfoWindow.close();
+                    }
+                    addRouteNode(evt.lnglat.lng, evt.lnglat.lat);
+                });
+
+                result.innerHTML = '<div class="result">地图初始化成功，点击地图开始打点。</div>';
+            } catch (error) {
+                result.innerHTML = `<div class="error">${error.message}<br>请检查 Key、securityJsCode、以及 Referer 白名单（localhost/127.0.0.1）。</div>`;
+            }
+        }
+
+        function addRouteNode(lng, lat) {
+            const nodeType = document.getElementById('route-node-type').value;
+
+            if (!routeMap) {
+                return;
+            }
+
+            if (nodeType === 'start' || nodeType === 'end') {
+                const old = routeNodes.find(n => n.type === nodeType);
+                if (old) {
+                    if (old.marker) {
+                        routeMap.remove(old.marker);
+                        routeMarkers = routeMarkers.filter(marker => marker !== old.marker);
+                    }
+                    routeNodes = routeNodes.filter(n => n.type !== nodeType);
+                }
+            }
+
+            const nodeId = nodeType === 'start'
+                ? 'START'
+                : nodeType === 'end'
+                    ? 'END'
+                    : getNextWaypointId();
+
+            const marker = new AMap.Marker({
+                position: [lng, lat],
+                title: `${nodeType}:${nodeId}`,
+                label: {
+                    content: `<span style="color:#000;font-weight:700;background:#fff;padding:2px 6px;border-radius:4px;border:1px solid #333;">${nodeId}</span>`,
+                    direction: 'top'
+                }
+            });
+
+            marker.setMap(routeMap);
+            marker.on('click', function() {
+                showNodeDeletePopup(nodeId, lng, lat);
+            });
+            routeMarkers.push(marker);
+
+            routeNodes.push({
+                id: nodeId,
+                type: nodeType,
+                lng: lng,
+                lat: lat,
+                marker: marker
+            });
+
+            renderRouteNodeList();
+            refreshEdgeNodeOptions();
+        }
+
+        function getNextWaypointId() {
+            const waypointNums = routeNodes
+                .filter(n => n.type === 'waypoint' && /^W\d+$/.test(n.id))
+                .map(n => parseInt(n.id.slice(1), 10))
+                .filter(n => !isNaN(n));
+            const next = waypointNums.length > 0 ? Math.max.apply(null, waypointNums) + 1 : 1;
+            return `W${next}`;
+        }
+
+        function showNodeDeletePopup(nodeId, lng, lat) {
+            if (!routeMap || !routeDeleteInfoWindow) {
+                return;
+            }
+
+            const content = `
+                <div style="padding:6px 8px;">
+                    <button onclick="deleteRouteNodeById('${nodeId}')" style="background:#ff5f73;color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer;">删除节点 ${nodeId}</button>
+                </div>
+            `;
+
+            routeDeleteInfoWindow.setContent(content);
+            routeDeleteInfoWindow.open(routeMap, [lng, lat]);
+        }
+
+        function deleteRouteNodeById(nodeId) {
+            const idx = routeNodes.findIndex(n => n.id === nodeId);
+            if (idx < 0) {
+                return;
+            }
+
+            const node = routeNodes[idx];
+            if (routeMap && node.marker) {
+                routeMap.remove(node.marker);
+            }
+
+            routeNodes.splice(idx, 1);
+            routeMarkers = routeMarkers.filter(marker => marker !== node.marker);
+
+            if (routeMap && routePolyline) {
+                routeMap.remove(routePolyline);
+                routePolyline = null;
+            }
+
+            if (routeDeleteInfoWindow) {
+                routeDeleteInfoWindow.close();
+            }
+
+            renderRouteNodeList();
+            refreshEdgeNodeOptions();
+            pruneEdgeHistoryByCurrentNodes();
+            const result = document.getElementById('route-result');
+            if (result) {
+                result.innerHTML = `<div class="result">已删除节点 ${nodeId}</div>`;
+            }
+        }
+
+        window.deleteRouteNodeById = deleteRouteNodeById;
+
+        function clearRouteNodes() {
+            routeNodes = [];
+            if (routeMap) {
+                routeMarkers.forEach(marker => routeMap.remove(marker));
+            }
+            routeMarkers = [];
+
+            if (routeMap && routePolyline) {
+                routeMap.remove(routePolyline);
+            }
+            routePolyline = null;
+            if (routeDeleteInfoWindow) {
+                routeDeleteInfoWindow.close();
+            }
+
+            renderRouteNodeList();
+            refreshEdgeNodeOptions();
+            clearEdgeHistoryEntries();
+            document.getElementById('route-result').innerHTML = '';
+        }
+
+        function renderRouteNodeList() {
+            const container = document.getElementById('route-node-list');
+            if (!container) {
+                return;
+            }
+
+            if (routeNodes.length === 0) {
+                container.innerHTML = '当前无节点，请先在地图点击添加节点。';
+                return;
+            }
+
+            const items = routeNodes.map(node => {
+                return `${node.id} (${node.type}) - [${node.lng.toFixed(6)}, ${node.lat.toFixed(6)}]`;
+            });
+            container.innerHTML = items.join('<br>');
+        }
+
+        async function planRoute() {
+            const result = document.getElementById('route-result');
+            const modelType = document.getElementById('route-model-type').value;
+            const predictionLength = parseInt(document.getElementById('route-prediction-length').value);
+            const distanceWeight = parseFloat(document.getElementById('distance-weight').value);
+            const flowWeight = parseFloat(document.getElementById('flow-weight').value);
+            const edgeHistoryRaw = document.getElementById('edge-history-json').value;
+
+            const startNode = routeNodes.find(n => n.type === 'start');
+            const endNode = routeNodes.find(n => n.type === 'end');
+
+            if (!startNode || !endNode) {
+                result.innerHTML = '<div class="error">请至少添加一个起点和一个终点</div>';
+                return;
+            }
+
+            if (isNaN(distanceWeight) || isNaN(flowWeight) || distanceWeight < 0 || flowWeight < 0 || (distanceWeight + flowWeight) <= 0) {
+                result.innerHTML = '<div class="error">权重需为非负数，且距离权重+流量权重 > 0</div>';
+                return;
+            }
+
+            const routeSequenceEl = document.getElementById('route-sequence-input');
+            const sequenceText = routeSequenceEl ? routeSequenceEl.value.trim() : '';
+            let sequence = [];
+            if (sequenceText) {
+                sequence = parseNumberSequence(sequenceText);
+                if (sequence.length < 12) {
+                    result.innerHTML = '<div class="error">流量序列至少需要12个值</div>';
+                    return;
+                }
+            }
+
+            const payloadNodes = routeNodes.map(node => {
+                const payload = {
+                    id: node.id,
+                    lng: node.lng,
+                    lat: node.lat
+                };
+                if (sequence.length >= 12) {
+                    payload.flow_sequence = sequence;
+                }
+                return payload;
+            });
+
+            const validNodeIds = new Set(payloadNodes.map(n => n.id));
+            let edgeSequenceMapping = {};
+            let edgeSequenceWarnings = [];
+            try {
+                const parsedEdgeMap = parseEdgeSequenceMap(edgeHistoryRaw, validNodeIds);
+                edgeSequenceMapping = parsedEdgeMap.mapping;
+                edgeSequenceWarnings = parsedEdgeMap.warnings;
+            } catch (error) {
+                result.innerHTML = `<div class="error">${error.message}</div>`;
+                return;
+            }
+
+            if (Object.keys(edgeSequenceMapping).length === 0) {
+                result.innerHTML = '<div class="error">请先添加至少一条“路段历史流量”，系统将仅按已添加路段进行路径规划。</div>';
+                return;
+            }
+
+            try {
+                result.innerHTML = '<div class="loading" style="display:block"><div class="spinner"></div><p>计算道路连边中...</p></div>';
+                const roadBuild = await buildRoadEdgesFromSelected(payloadNodes, edgeSequenceMapping);
+
+                if (roadBuild.edges.length === 0) {
+                    const statsText = `已添加路段: ${roadBuild.stats.total_selected}, 服务失败: ${roadBuild.stats.service_failed}`;
+                    const reasonText = Object.keys(roadBuild.stats.fail_reasons)
+                        .map(key => `${key}(${roadBuild.stats.fail_reasons[key]})`)
+                        .join(', ');
+                    result.innerHTML = `<div class="error">按已添加路段未找到可用道路连边。${statsText}${reasonText ? '<br>失败原因: ' + reasonText : ''}<br>请检查高德Key路由权限，或调整已添加的路段。</div>`;
+                    return;
+                }
+                const edgeSequenceAppliedCount = roadBuild.edges.length;
+
+                const payload = {
+                    nodes: payloadNodes,
+                    edges: roadBuild.edges,
+                    start_id: 'START',
+                    end_id: 'END',
+                    model_type: modelType,
+                    prediction_length: predictionLength,
+                    distance_weight: distanceWeight,
+                    flow_weight: flowWeight,
+                    directed: false,
+                    enforce_road_only: true
+                };
+
+                result.innerHTML = '<div class="loading" style="display:block"><div class="spinner"></div><p>路径规划中...</p></div>';
+                const response = await fetch(`${API_BASE}/api/route/plan`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    result.innerHTML = `<div class="error">规划失败: ${data.error || '未知错误'}</div>`;
+                    return;
+                }
+
+                const path = data.path_coords.map(p => [p.lng, p.lat]);
+                if (routeMap) {
+                    if (routePolyline) {
+                        routeMap.remove(routePolyline);
+                    }
+                    routePolyline = new AMap.Polyline({
+                        path: path,
+                        strokeColor: '#37c7ff',
+                        strokeWeight: 6,
+                        strokeOpacity: 0.95,
+                        showDir: true,
+                        lineJoin: 'round',
+                        lineCap: 'round'
+                    });
+                    routeMap.add(routePolyline);
+                    routeMap.setFitView([routePolyline, ...routeMarkers]);
+                }
+
+                let html = '<div class="result">';
+                html += `<div class="result-title">最短路径节点：</div><div class="result-value">${data.path_node_ids.join(' -> ')}</div>`;
+                html += '</div>';
+                result.innerHTML = html;
+            } catch (error) {
+                result.innerHTML = `<div class="error">请求失败: ${error.message}</div>`;
+            }
+        }
+
+        // 页面加载时检查登录状态并获取对比数据
+        window.onload = function() {
+            checkAuth();
+            loadComparison();
+            // 预加载所有图表
+            loadTrainingCurves();
+            loadPredictionComparison();
+            loadScatterComparison();
+            loadErrorDistribution();
+        };
+        
+        // 加载模型对比数据
+        async function loadComparison() {
+            const loading = document.getElementById('comparison-loading');
+            const content = document.getElementById('comparison-content');
+            
+            loading.style.display = 'block';
+            content.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/comparison`);
+                const data = await response.json();
+                
+                if (data.success && data.comparison) {
+                    displayComparison(data.comparison);
+                } else {
+                    content.innerHTML = '<p style="color: #999;">暂无对比数据，请先训练模型</p>';
+                }
+            } catch (error) {
+                content.innerHTML = `<div class="error">加载失败: ${error.message}</div>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // 显示对比数据
+        function displayComparison(comparison) {
+            const content = document.getElementById('comparison-content');
+            
+            let html = '<table class="comparison-table">';
+            html += '<tr><th>指标</th><th>RNN</th><th>LSTM</th></tr>';
+
+            const metrics = ['MAE', 'RMSE', 'MAPE', 'R2'];
+            metrics.forEach(metric => {
+                const rnnVal = comparison.RNN[metric].toFixed(6);
+                const lstmVal = comparison.LSTM[metric].toFixed(6);
+
+                html += `<tr>
+                    <td><strong>${metric}</strong></td>
+                    <td>${rnnVal}</td>
+                    <td>${lstmVal}</td>
+                </tr>`;
+            });
+            
+            html += '</table>';
+            content.innerHTML = html;
+            
+            // 绘制对比图表
+            drawComparisonChart(comparison);
+        }
+        
+        // 绘制对比图表
+        function drawComparisonChart(comparison) {
+            if (!isEchartsReady()) {
+                renderChartLoadHint('comparison-chart');
+                return;
+            }
+
+            const chart = echarts.init(document.getElementById('comparison-chart'));
+            
+            const metrics = ['MAE', 'RMSE', 'MAPE', 'R²'];
+            const rnnValues = [
+                comparison.RNN.MAE,
+                comparison.RNN.RMSE,
+                comparison.RNN.MAPE,
+                comparison.RNN.R2
+            ];
+            const lstmValues = [
+                comparison.LSTM.MAE,
+                comparison.LSTM.RMSE,
+                comparison.LSTM.MAPE,
+                comparison.LSTM.R2
+            ];
+            
+            const option = {
+                title: {
+                    text: 'RNN vs LSTM 性能对比',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['RNN', 'LSTM'],
+                    bottom: 10
+                },
+                xAxis: {
+                    type: 'category',
+                    data: metrics
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: 'RNN',
+                        type: 'bar',
+                        data: rnnValues,
+                        itemStyle: { color: '#ff6b6b' }
+                    },
+                    {
+                        name: 'LSTM',
+                        type: 'bar',
+                        data: lstmValues,
+                        itemStyle: { color: '#4ecdc4' }
+                    }
+                ]
+            };
+            
+            chart.setOption(option);
+        }
+        
+        // 加载示例数据
+        function loadExample() {
+            const example = [163, 124, 189, 141, 176, 118, 197, 133, 154, 170, 126, 186];
+            document.getElementById('sequence-input').value = example.join(', ');
+        }
+        
+        // 预测
+        async function predict() {
+            const sequenceInput = document.getElementById('sequence-input').value.trim();
+            const modelType = document.getElementById('model-type').value;
+            const predictionLength = parseInt(document.getElementById('prediction-length').value);
+            const loading = document.getElementById('predict-loading');
+            const result = document.getElementById('predict-result');
+            
+            if (!sequenceInput) {
+                result.innerHTML = '<div class="error">请输入历史流量序列</div>';
+                return;
+            }
+            
+            // 解析序列
+            const sequence = sequenceInput.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+            
+            if (sequence.length < 12) {
+                result.innerHTML = '<div class="error">序列长度至少需要12个值</div>';
+                return;
+            }
+            
+            if (predictionLength < 1) {
+                result.innerHTML = '<div class="error">预测长度必须大于0</div>';
+                return;
+            }
+            
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sequence: sequence,
+                        model_type: modelType,
+                        prediction_length: predictionLength
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayPrediction(sequence, data.prediction, modelType, predictionLength);
+                } else {
+                    result.innerHTML = `<div class="error">预测失败: ${data.error}</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">请求失败: ${error.message}</div>`;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // 显示预测结果
+        function displayPrediction(history, prediction, modelType, predictionLength) {
+            const result = document.getElementById('predict-result');
+            
+            const minutes = predictionLength * 5; // 每个时间步5分钟
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            const timeDesc = hours > 0 ? `${hours}小时${mins}分钟` : `${mins}分钟`;
+            
+            let html = '<div class="result">';
+            html += `<div class="result-title">使用${modelType.toUpperCase()}模型预测结果：</div>`;
+            html += `<div class="result-value">未来${predictionLength}个时间步（${timeDesc}）的流量预测：</div>`;
+            html += '<div class="result-detail">';
+            prediction.forEach((v, i) => {
+                html += `<span style="margin-right: 15px;">T${history.length + i + 1}: <strong>${v.toFixed(2)}</strong></span>`;
+            });
+            html += '</div>';
+            html += '</div>';
+            
+            result.innerHTML = html;
+            
+            // 绘制预测图表
+            drawPredictionChart(history, prediction, modelType, predictionLength);
+            
+        }
+        
+        // 绘制预测图表
+        function drawPredictionChart(history, prediction, modelType, predictionLength) {
+            if (!isEchartsReady()) {
+                renderChartLoadHint('predict-chart');
+                return;
+            }
+
+            const chart = echarts.init(document.getElementById('predict-chart'));
+            
+            const historyIndices = history.map((_, i) => i);
+            const predictionIndices = prediction.map((_, i) => history.length + i);
+            
+            // 如果预测步数较多，只显示部分历史数据以保持图表清晰
+            const maxHistoryDisplay = Math.max(12, Math.min(history.length, 24));
+            const displayHistory = history.slice(-maxHistoryDisplay);
+            const displayHistoryIndices = displayHistory.map((_, i) => history.length - maxHistoryDisplay + i);
+            
+            const option = {
+                title: {
+                    text: `${modelType.toUpperCase()}模型预测结果（未来${predictionLength}个时间步）`,
+                    left: 'center',
+                    textStyle: { fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        let result = params[0].name + '<br/>';
+                        params.forEach(param => {
+                            if (param.value !== null && param.value !== undefined) {
+                                result += param.marker + param.seriesName + ': ' + param.value.toFixed(2) + '<br/>';
+                            }
+                        });
+                        return result;
+                    }
+                },
+                legend: {
+                    data: ['历史数据', '预测数据'],
+                    bottom: 10
+                },
+                xAxis: {
+                    type: 'category',
+                    data: [...displayHistoryIndices, ...predictionIndices].map(i => `T${i+1}`),
+                    axisLabel: {
+                        rotate: prediction.length > 12 ? 45 : 0,
+                        interval: prediction.length > 24 ? 'auto' : 0
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '流量'
+                },
+                series: [
+                    {
+                        name: '历史数据',
+                        type: 'line',
+                        data: [...displayHistory, ...new Array(prediction.length).fill(null)],
+                        itemStyle: { color: '#4ecdc4' },
+                        markLine: {
+                            silent: true,
+                            lineStyle: { color: '#999', type: 'dashed', width: 2 },
+                            data: [{ xAxis: displayHistory.length - 0.5 }],
+                            label: {
+                                formatter: '预测起点',
+                                position: 'end'
+                            }
+                        }
+                    },
+                    {
+                        name: '预测数据',
+                        type: 'line',
+                        data: [...new Array(displayHistory.length).fill(null), ...prediction],
+                        itemStyle: { color: '#ff6b6b' },
+                        lineStyle: { type: 'dashed', width: 2 }
+                    }
+                ],
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    bottom: prediction.length > 12 ? '20%' : '15%',
+                    containLabel: true
+                }
+            };
+            
+            chart.setOption(option);
+            
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                chart.resize();
+            });
+        }
+        
+    </script>
+</body>
+</html>

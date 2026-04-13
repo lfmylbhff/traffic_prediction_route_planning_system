@@ -1,0 +1,62 @@
+LSTM 模型训练日志
+训练轮数: 50
+学习率: 0.001
+设备: cuda
+================================================================================
+
+Epoch [1/50], Train Loss: 0.033988, Val Loss: 0.002875, LR: 0.00100000
+Epoch [2/50], Train Loss: 0.021579, Val Loss: 0.002290, LR: 0.00100000
+Epoch [3/50], Train Loss: 0.020328, Val Loss: 0.001460, LR: 0.00100000
+Epoch [4/50], Train Loss: 0.018294, Val Loss: 0.002217, LR: 0.00100000
+Epoch [5/50], Train Loss: 0.011531, Val Loss: 0.002648, LR: 0.00100000
+Epoch [6/50], Train Loss: 0.012595, Val Loss: 0.001394, LR: 0.00100000
+Epoch [7/50], Train Loss: 0.009343, Val Loss: 0.000183, LR: 0.00100000
+Epoch [8/50], Train Loss: 0.008341, Val Loss: 0.001007, LR: 0.00100000
+Epoch [9/50], Train Loss: 0.006662, Val Loss: 0.000603, LR: 0.00100000
+Epoch [10/50], Train Loss: 0.007645, Val Loss: 0.000340, LR: 0.00100000
+Epoch [11/50], Train Loss: 0.007102, Val Loss: 0.000287, LR: 0.00100000
+Epoch [12/50], Train Loss: 0.005773, Val Loss: 0.000384, LR: 0.00100000
+Epoch [13/50], Train Loss: 0.005909, Val Loss: 0.000054, LR: 0.00100000
+Epoch [14/50], Train Loss: 0.006502, Val Loss: 0.000198, LR: 0.00100000
+Epoch [15/50], Train Loss: 0.005600, Val Loss: 0.000037, LR: 0.00100000
+Epoch [16/50], Train Loss: 0.004897, Val Loss: 0.000033, LR: 0.00100000
+Epoch [17/50], Train Loss: 0.005302, Val Loss: 0.000061, LR: 0.00100000
+Epoch [18/50], Train Loss: 0.005186, Val Loss: 0.000044, LR: 0.00100000
+Epoch [19/50], Train Loss: 0.006044, Val Loss: 0.000041, LR: 0.00100000
+Epoch [20/50], Train Loss: 0.006600, Val Loss: 0.000080, LR: 0.00100000
+Epoch [21/50], Train Loss: 0.005306, Val Loss: 0.000260, LR: 0.00100000
+Epoch [22/50], Train Loss: 0.005759, Val Loss: 0.000100, LR: 0.00100000
+Epoch [23/50], Train Loss: 0.006150, Val Loss: 0.000138, LR: 0.00050000
+Epoch [24/50], Train Loss: 0.004921, Val Loss: 0.000037, LR: 0.00050000
+Epoch [25/50], Train Loss: 0.005927, Val Loss: 0.000153, LR: 0.00050000
+Epoch [26/50], Train Loss: 0.004795, Val Loss: 0.000048, LR: 0.00050000
+Epoch [27/50], Train Loss: 0.005588, Val Loss: 0.000087, LR: 0.00050000
+Epoch [28/50], Train Loss: 0.005565, Val Loss: 0.000060, LR: 0.00050000
+Epoch [29/50], Train Loss: 0.005235, Val Loss: 0.000051, LR: 0.00025000
+Epoch [30/50], Train Loss: 0.005433, Val Loss: 0.000042, LR: 0.00025000
+Epoch [31/50], Train Loss: 0.006057, Val Loss: 0.000076, LR: 0.00025000
+Epoch [32/50], Train Loss: 0.005478, Val Loss: 0.000042, LR: 0.00025000
+Epoch [33/50], Train Loss: 0.005898, Val Loss: 0.000061, LR: 0.00025000
+Epoch [34/50], Train Loss: 0.005621, Val Loss: 0.000051, LR: 0.00025000
+Epoch [35/50], Train Loss: 0.005303, Val Loss: 0.000048, LR: 0.00012500
+Epoch [36/50], Train Loss: 0.004429, Val Loss: 0.000037, LR: 0.00012500
+Epoch [37/50], Train Loss: 0.005696, Val Loss: 0.000038, LR: 0.00012500
+Epoch [38/50], Train Loss: 0.005632, Val Loss: 0.000051, LR: 0.00012500
+Epoch [39/50], Train Loss: 0.004382, Val Loss: 0.000043, LR: 0.00012500
+Epoch [40/50], Train Loss: 0.005155, Val Loss: 0.000045, LR: 0.00012500
+Epoch [41/50], Train Loss: 0.005035, Val Loss: 0.000044, LR: 0.00006250
+Epoch [42/50], Train Loss: 0.004559, Val Loss: 0.000044, LR: 0.00006250
+Epoch [43/50], Train Loss: 0.005250, Val Loss: 0.000042, LR: 0.00006250
+Epoch [44/50], Train Loss: 0.005996, Val Loss: 0.000042, LR: 0.00006250
+Epoch [45/50], Train Loss: 0.005608, Val Loss: 0.000045, LR: 0.00006250
+Epoch [46/50], Train Loss: 0.004777, Val Loss: 0.000045, LR: 0.00006250
+Epoch [47/50], Train Loss: 0.004707, Val Loss: 0.000040, LR: 0.00003125
+Epoch [48/50], Train Loss: 0.005011, Val Loss: 0.000044, LR: 0.00003125
+Epoch [49/50], Train Loss: 0.004403, Val Loss: 0.000039, LR: 0.00003125
+Epoch [50/50], Train Loss: 0.004519, Val Loss: 0.000040, LR: 0.00003125
+
+================================================================================
+训练总结
+最佳验证损失: 0.000033 (Epoch 16)
+最终训练损失: 0.004519
+最终验证损失: 0.000040
